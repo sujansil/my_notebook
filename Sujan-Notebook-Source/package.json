@@ -1,0 +1,1 @@
+{"name":"sujan-notebook","version":"1.0.0","private":true,"type":"module","description":"A personal working notebook. Buildless HTML, CSS and JavaScript.","scripts":{"check":"node tests/check.mjs"}}
