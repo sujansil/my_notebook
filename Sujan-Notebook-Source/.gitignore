@@ -4,3 +4,4 @@ __pycache__/
 .preview/
 node_modules/
 *.tar.gz
+*.zip
