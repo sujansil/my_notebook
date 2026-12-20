@@ -1,0 +1,479 @@
+{
+  "profile": {
+    "name": "Sujan Kumar Sil",
+    "shortName": "Sujan",
+    "github": "https://github.com/sujansil",
+    "intro": "Mathematics, code, and learning by building. iMTech, IIIT Bangalore.",
+    "tagline": [
+      "Things I build.",
+      "Questions I follow."
+    ],
+    "about": [
+      "I'm Sujan, an iMTech student at IIIT Bangalore. I like mathematics, writing software, and finding out what is going on underneath an abstraction.",
+      "My projects range from a neural network written in plain Python to the systems behind live mathematics games. Some are things people use. Others are small experiments that helped an idea make sense.",
+      "I also work with Pioneers, the mathematics club at IIIT Bangalore. This notebook keeps the projects, explanations, and loose ends in one place."
+    ],
+    "colophon": "The lettering began as photographs of my own notebook pages. The font and this website were developed with AI assistance."
+  },
+  "projects": [
+    {
+      "id": "digit-recognizer",
+      "title": "Learning to see",
+      "category": "Learning",
+      "summary": "A digit recognizer built from scratch: Python lists, matrix operations, and a neural network.",
+      "tags": [
+        "Python",
+        "Neural networks",
+        "MNIST"
+      ],
+      "visible": true,
+      "featured": true,
+      "links": [
+        {
+          "label": "Source code",
+          "url": "https://github.com/sujansil/HandWritten_Digit_Recognizer"
+        },
+        {
+          "label": "Read the book",
+          "url": "https://github.com/sujansil/HandWritten_Digit_Recognizer/blob/main/AI_from_Scratch.pdf"
+        }
+      ],
+      "sections": [
+        {
+          "title": "The question",
+          "paragraphs": [
+            "What has to happen between a picture of a digit and ten output probabilities? This project follows that question through loss functions, gradient descent, classification, and backpropagation."
+          ]
+        },
+        {
+          "title": "Inside the model",
+          "paragraphs": [
+            "The network takes 784 pixel values, passes them through 32 ReLU units, and produces ten probabilities with softmax. The learning computations use Python lists and the standard library. Matrix operations and the backward pass are explicit."
+          ],
+          "facts": [
+            [
+              "Input",
+              "28 × 28 pixels"
+            ],
+            [
+              "Hidden layer",
+              "32 ReLU units"
+            ],
+            [
+              "Output",
+              "10 probabilities"
+            ],
+            [
+              "Parameters",
+              "25,450"
+            ]
+          ]
+        },
+        {
+          "title": "The experiment",
+          "paragraphs": [
+            "The repository reports 96.78% accuracy on the official 10,000-image MNIST test set. The selected checkpoint is from epoch 11 of a 15-epoch run, using a separate 5,000-image validation set.",
+            "That benchmark result does not mean it will recognize every drawing. The browser demo below uses the repository's trained checkpoint and the same crop, area resampling, and intensity-centering procedure."
+          ],
+          "facts": [
+            [
+              "Reported MNIST accuracy",
+              "96.78%"
+            ],
+            [
+              "Training examples",
+              "55,000"
+            ],
+            [
+              "Validation examples",
+              "5,000"
+            ],
+            [
+              "Official test examples",
+              "10,000"
+            ]
+          ]
+        },
+        {
+          "title": "Keep reading",
+          "paragraphs": [
+            "The accompanying AI from Scratch book develops the mathematics and reference implementations. The source repository includes the training code, numerical gradient checks, and local drawing interfaces."
+          ]
+        }
+      ],
+      "illustration": "network",
+      "margin": "Start with a line.\nEnd with a network.",
+      "demo": "recognizer",
+      "detailIntro": "From linear regression to a trained 784–32–10 neural network. An attempt to understand the machinery by building the machinery.",
+      "sources": [
+        "https://github.com/sujansil/HandWritten_Digit_Recognizer/blob/main/README.md",
+        "https://github.com/sujansil/HandWritten_Digit_Recognizer/blob/main/neural_network.py",
+        "https://github.com/sujansil/HandWritten_Digit_Recognizer/blob/main/draw_digit.py"
+      ],
+      "checkpointSha": "5f2d4cc02480ad4c6d6cbcf8cc6f224407bb059e"
+    },
+    {
+      "id": "deltax",
+      "title": "DeltaX",
+      "category": "Systems",
+      "summary": "The software behind a live mathematics competition: timed rounds, team play, bidding, and organiser controls.",
+      "tags": [
+        "FastAPI",
+        "PostgreSQL",
+        "Redis"
+      ],
+      "visible": true,
+      "featured": true,
+      "links": [
+        {
+          "label": "Round 1",
+          "url": "https://github.com/sujansil/DeltaX_R1"
+        },
+        {
+          "label": "Round 2",
+          "url": "https://github.com/sujansil/DeltaX_R2_levelup"
+        },
+        {
+          "label": "Round 3",
+          "url": "https://github.com/sujansil/DeltaX_R3"
+        }
+      ],
+      "sections": [
+        {
+          "title": "More than a countdown",
+          "paragraphs": [
+            "Round 1 combines a shared sequence of timed questions with a four-player relay. Round 2 adds live team play, auctions, cards, and separate organiser and audience views. Round 3 handles a controlled problem reveal and a shared finale clock."
+          ]
+        },
+        {
+          "title": "Where the state lives",
+          "paragraphs": [
+            "The first two rounds use FastAPI and PostgreSQL for durable rounds, deadlines, submissions, and scores. Round 2 uses Redis for short-lived controller leases and live updates. The browser countdown displays time; the server decides the deadline.",
+            "Admin publication is separate from internal scoring. The audience can see a published result while the organisers finish reviewing the next one."
+          ]
+        },
+        {
+          "title": "The awkward cases",
+          "paragraphs": [
+            "A page may refresh during a question. Requests may arrive near a deadline. A process may restart after accepting an answer. The repositories include persisted state, reconciliation, session handling, and backup and recovery tooling to address these cases.",
+            "The current repositories also describe limits and rehearsal requirements. Automated checks do not replace a rehearsal with the actual devices and event network."
+          ]
+        }
+      ],
+      "illustration": "deltax",
+      "margin": "The browser can refresh.\nThe round should not.",
+      "detailIntro": "A competition is a set of rules. Running it live means turning those rules into state that survives deadlines, disconnects, and restarts.",
+      "sources": [
+        "https://github.com/sujansil/DeltaX_R1/blob/main/README.md",
+        "https://github.com/sujansil/DeltaX_R2_levelup/blob/main/README.md",
+        "https://github.com/sujansil/DeltaX_R3/blob/main/README.md"
+      ]
+    },
+    {
+      "id": "between-classes",
+      "title": "Between Classes",
+      "category": "Web",
+      "summary": "An editable weekly planner for classes, study, club work, and the spaces between them.",
+      "tags": [
+        "JavaScript",
+        "Supabase"
+      ],
+      "visible": true,
+      "featured": false,
+      "links": [
+        {
+          "label": "Source code",
+          "url": "https://github.com/sujansil/between-classes"
+        }
+      ],
+      "sections": [
+        {
+          "title": "An editable week",
+          "paragraphs": [
+            "The static page uses Supabase email login and per-user schedule blocks. Blocks can be edited, non-class blocks can be marked complete for the current week, and the schedule can be exported as JSON."
+          ]
+        },
+        {
+          "title": "Keeping the state simple",
+          "paragraphs": [
+            "A one-time initialization record is kept separately from the starter blocks, so deleting a timetable does not silently bring it back. Each user's rows are protected by database policies.",
+            "The repository documents the limits: there is no offline editing or conflict resolution for simultaneous changes."
+          ]
+        }
+      ],
+      "illustration": "planner",
+      "detailIntro": "A small planner built around an ordinary need: changing a timetable from more than one device.",
+      "sources": [
+        "https://github.com/sujansil/between-classes/blob/main/README.md"
+      ]
+    },
+    {
+      "id": "sorting",
+      "title": "Watching a sort",
+      "category": "Learning",
+      "summary": "A Tkinter visualizer for following bubble, selection, and insertion sort one comparison at a time.",
+      "tags": [
+        "Python",
+        "Tkinter",
+        "Algorithms"
+      ],
+      "visible": true,
+      "featured": false,
+      "links": [
+        {
+          "label": "Source code",
+          "url": "https://github.com/sujansil/Python-Algorith_Visualizer"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Making a loop visible",
+          "paragraphs": [
+            "The Python program draws random values as bars and highlights comparisons while sorting. It supports bubble sort, selection sort, and insertion sort, with comparison and swap counts."
+          ]
+        },
+        {
+          "title": "What it measures",
+          "paragraphs": [
+            "This is a learning visual rather than a speed benchmark. Drawing and intentional delays dominate the runtime. The browser sketch on the collection page is an illustration; the repository contains the original Tkinter program."
+          ]
+        }
+      ],
+      "illustration": "sorting",
+      "detailIntro": "Thirty values, three algorithms, and a way to see the comparisons that are otherwise hidden in a loop.",
+      "sources": [
+        "https://github.com/sujansil/Python-Algorith_Visualizer/blob/main/README.md"
+      ]
+    },
+    {
+      "id": "library-api",
+      "title": "A library, in JSON",
+      "category": "Tools",
+      "summary": "A small FastAPI project for books, members, loans, and the rules around borrowing.",
+      "tags": [
+        "Python",
+        "FastAPI",
+        "JSON"
+      ],
+      "visible": true,
+      "featured": false,
+      "links": [
+        {
+          "label": "Source code",
+          "url": "https://github.com/sujansil/python-project"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Rules before storage",
+          "paragraphs": [
+            "The API tracks books, members, and loans in JSON files. It checks borrowing limits, duplicate loans, due dates, and late-return charges."
+          ]
+        },
+        {
+          "title": "A learning-sized boundary",
+          "paragraphs": [
+            "File persistence makes restart behavior easy to inspect. The role header is a demonstration of permissions, not real authentication. Direct JSON writes keep this a single-process learning project."
+          ]
+        }
+      ],
+      "detailIntro": "An API exercise in ordinary failure cases: no copies left, a book already borrowed, or an overdue return.",
+      "sources": [
+        "https://github.com/sujansil/python-project/blob/main/README.md"
+      ]
+    },
+    {
+      "id": "pixels",
+      "title": "Pixels across languages",
+      "category": "Tools",
+      "summary": "Passing grayscale pixels from Python into a C library, then bringing the inverted image back.",
+      "tags": [
+        "Python",
+        "C",
+        "ctypes"
+      ],
+      "visible": true,
+      "featured": false,
+      "links": [
+        {
+          "label": "Source code",
+          "url": "https://github.com/sujansil/imager_filter"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Across the boundary",
+          "paragraphs": [
+            "Pillow loads and converts the image to grayscale. Python passes horizontal bands of pixel values to a C shared library through ctypes; C replaces each value with 255 minus that value."
+          ]
+        },
+        {
+          "title": "Keeping it small",
+          "paragraphs": [
+            "Processing bands avoids building one very large C array for the entire image. It is an early experiment in image data and language interoperability, with the setup and limitations described in the repository."
+          ]
+        }
+      ],
+      "detailIntro": "A small experiment in how two languages can share a piece of work.",
+      "sources": [
+        "https://github.com/sujansil/imager_filter/blob/main/ReadMe.md"
+      ]
+    },
+    {
+      "id": "birthbums",
+      "title": "BirthBums",
+      "category": "Web",
+      "summary": "An early Flask application for keeping track of upcoming birthdays and reviewing new entries.",
+      "tags": [
+        "Flask",
+        "SQLite"
+      ],
+      "visible": true,
+      "featured": false,
+      "links": [
+        {
+          "label": "Source code",
+          "url": "https://github.com/sujansil/BirthBums"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Connecting the pieces",
+          "paragraphs": [
+            "Users can submit birthday requests, while an admin reviews and edits entries. SQLite stores records and Flask templates render the pages."
+          ]
+        },
+        {
+          "title": "An early project",
+          "paragraphs": [
+            "The repository describes this as a learning project and records the frontend's AI assistance. It also documents unfinished account-security work. It is included here as an earlier step, with a source link rather than a live service."
+          ]
+        }
+      ],
+      "detailIntro": "An earlier project in connecting routes, templates, and a database.",
+      "sources": [
+        "https://github.com/sujansil/BirthBums/blob/main/ReadME.md"
+      ]
+    },
+    {
+      "id": "tic-tac-toe",
+      "title": "Nine squares, in C",
+      "category": "Tools",
+      "summary": "A two-player terminal game with turn-taking and checks for occupied squares and winning lines.",
+      "tags": [
+        "C",
+        "Terminal"
+      ],
+      "visible": true,
+      "featured": false,
+      "links": [
+        {
+          "label": "Source code",
+          "url": "https://github.com/sujansil/C_Tic-Tac-Toe"
+        }
+      ],
+      "sections": [
+        {
+          "title": "A board and a loop",
+          "paragraphs": [
+            "The board uses square numbers from 1 to 9. Players alternate X and O; the program checks rows, columns, and diagonals after each move. There is no computer opponent."
+          ]
+        }
+      ],
+      "detailIntro": "A small C program for practicing state, input, and game rules.",
+      "sources": [
+        "https://github.com/sujansil/C_Tic-Tac-Toe/blob/main/ReadMe.md"
+      ]
+    },
+    {
+      "id": "expense-tracker",
+      "title": "Keeping a small tally",
+      "category": "Tools",
+      "summary": "A command-line expense tracker for practicing structs, file input, and a menu loop in C.",
+      "tags": [
+        "C",
+        "File I/O"
+      ],
+      "visible": true,
+      "featured": false,
+      "links": [
+        {
+          "label": "Source code",
+          "url": "https://github.com/sujansil/CLI-Expense_Tracker"
+        }
+      ],
+      "sections": [
+        {
+          "title": "A persistent tally",
+          "paragraphs": [
+            "The program appends categories and integer amounts to a text file. A terminal menu lists entries and adds the amounts. The storage and input format are deliberately basic."
+          ]
+        }
+      ],
+      "detailIntro": "An early exercise in writing records to a file and reading them back.",
+      "sources": [
+        "https://github.com/sujansil/CLI-Expense_Tracker/blob/main/README.md"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "step-size",
+      "title": "Why the step size matters",
+      "category": "Learning",
+      "summary": "The derivative gives a direction. The size of the next step is another decision.",
+      "kind": "gradient",
+      "related": "digit-recognizer",
+      "sections": [
+        {
+          "title": "A direction is not a distance",
+          "paragraphs": [
+            "Gradient descent follows the negative gradient, but a learning rate decides how far to move. Even on a smooth quadratic, different rates produce very different behavior."
+          ]
+        },
+        {
+          "title": "Try a simpler question",
+          "paragraphs": [
+            "Take L(x) = x² / 2. Its derivative is x, so one gradient descent step becomes xₜ₊₁ = (1 − α)xₜ. Start at x = 2.5 and change α in the sketch below."
+          ]
+        },
+        {
+          "title": "What the sketch shows",
+          "paragraphs": [
+            "For this particular quadratic, 0 < α < 1 gives a steady approach. With 1 < α < 2, the sign alternates while the magnitude shrinks. At α = 2 the magnitude stays constant; above 2 it grows.",
+            "The threshold belongs to this loss function. A different curvature changes the range of stable learning rates."
+          ]
+        }
+      ],
+      "source": "https://github.com/sujansil/HandWritten_Digit_Recognizer/blob/main/README.md"
+    },
+    {
+      "id": "server-time",
+      "title": "A timer belongs on the server",
+      "category": "Systems",
+      "summary": "A refreshed browser should not be able to invent a fresh deadline.",
+      "related": "deltax",
+      "sections": [
+        {
+          "title": "The clock on the page",
+          "paragraphs": [
+            "A countdown is useful to a player, but a browser can sleep, refresh, disconnect, or have the wrong local clock. It cannot be the authority for a live competition."
+          ]
+        },
+        {
+          "title": "One persisted deadline",
+          "paragraphs": [
+            "DeltaX stores the round's deadlines and outcomes on the server. The browser rebuilds its screen from server state. A restart can resume deadline processing rather than creating a new question window."
+          ]
+        },
+        {
+          "title": "Display and decision",
+          "paragraphs": [
+            "The interface displays remaining time. The server decides whether an answer belongs inside the question window. Keeping those responsibilities separate makes refreshes and late requests easier to reason about."
+          ]
+        }
+      ],
+      "source": "https://github.com/sujansil/DeltaX_R1/blob/main/README.md"
+    }
+  ]
+}
