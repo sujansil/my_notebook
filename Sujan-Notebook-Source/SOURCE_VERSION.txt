@@ -1,3 +1,0 @@
-Source commit: ef20a440e2b7eae44605da4dd9091a9af48cebeb
-Portfolio: https://sujan-notebook.silsujan234.chatgpt.site
-Export excludes .git and .openai deployment metadata.
