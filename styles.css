@@ -437,3 +437,7 @@ body.is-inner .masthead-top>span, body.is-inner .masthead-tools>a { display:none
   #theme-toggle,.notebook-shell:before,.notebook-shell:after { display:none; }
   .notebook-shell { background:none; }
 }
+
+.margin-intro {
+  white-space: pre-line;
+}
