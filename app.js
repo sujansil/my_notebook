@@ -90,6 +90,57 @@ function renderContact(){
 
 function renderNotFound(){title('Page not found');return '<section class="error-page"><p class="eyebrow">A loose page</p><h1>This page is missing.</h1><p>There is plenty more in the notebook.</p><a class="text-link" href="#/">Back to the index</a></section>'}
 
+// Play the opening on a full homepage load, including refreshes.
+function finishOpening() {
+  document.documentElement.classList.remove('intro-pending', 'intro-opening');
+}
+
+function openNotebook(isHome) {
+  const root = document.documentElement;
+  const shouldAnimate = firstRender && isHome && root.classList.contains('intro-pending');
+  finishOpening();
+  if (shouldAnimate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.classList.add('intro-opening');
+    setTimeout(finishOpening, 1250);
+  }
+}
+
+function setupTheme() {
+  const root = document.documentElement;
+  const button = document.querySelector('#theme-toggle');
+  const themeColour = document.querySelector('meta[name="theme-color"]');
+  function updateButton() {
+    const night = root.dataset.theme === 'night';
+    button.setAttribute('aria-pressed', String(night));
+    themeColour.content = night ? '#282923' : '#f7f0d9';
+  }
+  function applyTheme() {
+    root.dataset.theme = root.dataset.theme === 'night' ? 'day' : 'night';
+    try { localStorage.setItem('notebook-theme', root.dataset.theme); } catch {}
+    updateButton();
+    document.dispatchEvent(new Event('notebook-theme-change'));
+  }
+
+  button.addEventListener('click', () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      applyTheme();
+      return;
+    }
+    // Crossfade the two paper palettes, including the grain and illustrations.
+    if (typeof document.startViewTransition === 'function') {
+      document.startViewTransition(applyTheme);
+      return;
+    }
+    applyTheme();
+    // A small fade provides a fallback in browsers without View Transitions.
+    document.body.animate?.(
+      [{opacity: 0.8}, {opacity: 1}],
+      {duration: 350, easing: 'ease-out'}
+    );
+  });
+  updateButton();
+}
+
 function route(){
   if(location.hash&&!location.hash.startsWith('#/'))return;
   const raw=location.hash.slice(1)||'/',[path,query='']=raw.split('?'),params=new URLSearchParams(query);
@@ -106,6 +157,7 @@ function route(){
   else if(parts[0]==='about'&&parts.length===1)main.innerHTML=renderAbout();
   else if(parts[0]==='contact'&&parts.length===1)main.innerHTML=renderContact();
   else main.innerHTML=renderNotFound();
+  openNotebook(!parts.length);
   if(document.querySelector('#digit-canvas'))disposePage=setupDigitDemo();
   if(document.querySelector('#step-size'))setupGradient();
   const toggle=document.querySelector('#reading-toggle');
@@ -146,8 +198,15 @@ function setupDigitDemo(){
   const canvas=document.querySelector('#digit-canvas'),ctx=canvas.getContext('2d'),hint=document.querySelector('#canvas-hint');
   const result=document.querySelector('#prediction-digit'),status=document.querySelector('#prediction-status'),prob=document.querySelector('#probabilities'),predictButton=document.querySelector('#predict-digit');
   const ink=new Uint8Array(112*112);let drawing=false,last=null,active=true,revision=0;
-  const paper=getComputedStyle(document.documentElement).getPropertyValue('--paper-light').trim(),dark=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
-  function paint(){ctx.fillStyle=paper;ctx.fillRect(0,0,336,336);ctx.fillStyle=dark;for(let i=0;i<ink.length;i++)if(ink[i])ctx.fillRect((i%112)*3,Math.floor(i/112)*3,3,3);hint.hidden=ink.some(v=>v>0)}
+  function paint(){
+    const colours = getComputedStyle(document.documentElement);
+    ctx.fillStyle = colours.getPropertyValue('--paper-light').trim();
+    ctx.fillRect(0,0,336,336);
+    ctx.fillStyle = colours.getPropertyValue('--ink').trim();
+    for(let i=0;i<ink.length;i++)if(ink[i])ctx.fillRect((i%112)*3,Math.floor(i/112)*3,3,3);
+    hint.hidden=ink.some(v=>v>0)
+  }
+  document.addEventListener('notebook-theme-change', paint);
   function invalidate(){revision++;result.textContent='—';prob.innerHTML='';status.textContent='Ready when you are. Choose Recognize.'}
   function point(e){const rect=canvas.getBoundingClientRect();return [Math.max(0,Math.min(111,(e.clientX-rect.left)*112/rect.width)),Math.max(0,Math.min(111,(e.clientY-rect.top)*112/rect.height))]}
   function move(e){if(!drawing)return;e.preventDefault();const p=point(e);if(last)drawSegment(ink,last,p);else stamp(ink,...p);last=p;paint()}
@@ -171,12 +230,16 @@ function setupDigitDemo(){
     }catch{if(active&&snapshot===revision)status.textContent='The model could not load. Choose Recognize to try again, or open the source code above.'}
     finally{if(active){predictButton.disabled=false;predictButton.textContent='Recognize'}}
   });
-  paint();return()=>{active=false};
+  paint();return()=>{active=false;document.removeEventListener('notebook-theme-change',paint)};
 }
 
 main.addEventListener('click',e=>{const button=e.target.closest('[data-filter]');if(button){const category=button.dataset.filter;location.hash=category==='All'?'/work':`/work?category=${encodeURIComponent(category)}`}});
 document.querySelector('.skip-link').addEventListener('click',e=>{e.preventDefault();main.focus();main.scrollIntoView()});
 try{if(localStorage.getItem('notebook-reading-font')==='true')document.body.classList.add('reading-font')}catch{}
+
+setupTheme();
+document.addEventListener('pointerdown', finishOpening, {passive:true});
+document.addEventListener('keydown', finishOpening);
 
 async function start(){
   try{
@@ -185,6 +248,7 @@ async function start(){
     if(!content.profile||!Array.isArray(content.projects)||!Array.isArray(content.notes))throw new Error('Invalid notebook content');
     window.addEventListener('hashchange',route);route();
   }catch{
+    finishOpening();
     main.innerHTML='<section class="error-page"><h1>The notebook could not open.</h1><p>Reload the page to try again. You can also find the projects directly on GitHub.</p><a class="text-link" href="https://github.com/sujansil">Open GitHub</a></section>';
   }
 }

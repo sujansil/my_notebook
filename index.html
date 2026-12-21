@@ -8,15 +8,28 @@
   <title>Sujan Kumar Sil — a working notebook</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/SujanNotebook-Alphabet.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=font-08">
-  <script type="module" src="app.js"></script>
+  <script>
+    // Restore the paper colour before the first paint.
+    try {
+      if (localStorage.getItem('notebook-theme') === 'night') {
+        document.documentElement.dataset.theme = 'night';
+        document.querySelector('meta[name="theme-color"]').content = '#282923';
+      }
+    } catch {}
+    // A fresh homepage load gets the opening; hash navigation does not.
+    if (!location.hash || location.hash.split('?')[0] === '#/') {
+      document.documentElement.classList.add('intro-pending');
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css?v=notebook-10">
+  <script type="module" src="app.js?v=notebook-10"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the page</a>
   <div class="paper-grain" aria-hidden="true"></div>
   <div class="notebook-shell">
     <header class="masthead">
-      <div class="masthead-top"><span>A working notebook</span><a href="https://github.com/sujansil" target="_blank" rel="noopener noreferrer">GitHub / sujansil</a></div>
+      <div class="masthead-top"><span>A working notebook</span><div class="masthead-tools"><a href="https://github.com/sujansil" target="_blank" rel="noopener noreferrer">GitHub / sujansil</a><button id="theme-toggle" type="button" aria-pressed="false" aria-label="Night mode">Night mode</button></div></div>
       <div class="masthead-main">
         <a class="signature" href="#/" aria-label="Sujan Kumar Sil, home">Sujan Kumar Sil</a>
         <nav aria-label="Main navigation"><a href="#/work" data-nav="work">Work</a><span aria-hidden="true">/</span><a href="#/notebook" data-nav="notebook">Notebook</a><span aria-hidden="true">/</span><a href="#/about" data-nav="about">About</a><span aria-hidden="true">/</span><a href="#/contact" data-nav="contact">Contact</a></nav>
